@@ -526,7 +526,7 @@ const faqs = [
         
       </div>
       
-      <div id="home" className="container mx-auto h-screen px-4">
+      <div id="home" className="container mx-auto h-screen px-4 mt-20">
         <div className="grid grid-cols-1 md:grid-cols-12 h-full items-center">
           {/* Left Column */}
           <div className="md:col-span-6 flex items-center">
