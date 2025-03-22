@@ -124,6 +124,7 @@ export default function ExperiencePage() {
       description: "Achieved the gold medal in SSN Informatics for excellence in algorithmic problem-solving, competitive programming, and software development.",
       icon: FaMedal,
       label: "Gold",
+      certificateImage: "/assets/images/sertif6.jpg",
     },
     {
       title: "Participant - FITCOM 2.0 Website Programming",

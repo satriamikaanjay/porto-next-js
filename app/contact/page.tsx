@@ -460,7 +460,7 @@ export default function ExperiencePage() {
                     <div>
                       <p className="text-gray-400">Email</p>
                       <a href="mailto:hello@example.com" className="text-white hover:text-[#C6F10E] transition-colors">
-                        satriamikanarendra@mail.com
+                        satrialinux@gmail.com
                       </a>
                     </div>
                   </div>
@@ -473,7 +473,7 @@ export default function ExperiencePage() {
                     <div>
                       <p className="text-gray-400">Phone</p>
                       <a href="tel:+628123456789" className="text-white hover:text-[#C6F10E] transition-colors">
-                        +62 812 3456 7890
+                        +62 814 5906 8817
                       </a>
                     </div>
                   </div>
@@ -484,9 +484,9 @@ export default function ExperiencePage() {
                 <h3 className="text-2xl font-bold text-[#C6F10E] mb-6">Let's Connect</h3>
                 <div className="flex gap-6">
                   {[
-                    { icon: faGithub, url: 'https://github.com' },
-                    { icon: faLinkedin, url: 'https://linkedin.com' },
-                    { icon: faWhatsapp, url: 'https://wa.me/628123456789' }
+                    { icon: faGithub, url: 'https://github.com/satriamikaanjay' },
+                    { icon: faLinkedin, url: 'https://www.linkedin.com/in/satria-mika-33240733a/' },
+                    { icon: faWhatsapp, url: 'https://wa.me/6281459068817' }
                   ].map((social, index) => (
                     <motion.a
                       key={index}
@@ -513,7 +513,7 @@ export default function ExperiencePage() {
                     className="h-6 w-6 text-[#40ffaa]" 
                   />
                   <p className="text-white">
-                    Jakarta, Indonesia<br />
+                    Surabaya, Indonesia<br />
                     <span className="text-gray-400">UTC+7</span>
                   </p>
                 </div>

@@ -795,7 +795,7 @@ export default function ExperiencePage() {
             >
               <h4 className="text-lg font-semibold text-[#C6F10E]">Explore</h4>
               <ul className="space-y-2">
-                {['Projects', 'Skills', 'Testimoni', 'FaQ'].map((item) => (
+                {['Comunity'].map((item) => (
                   <li key={item}>
                     <a
                       href={`#${item.toLowerCase()}`}

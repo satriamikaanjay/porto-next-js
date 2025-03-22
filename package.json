@@ -18,6 +18,7 @@
     "@react-three/rapier": "^1.5.0",
     "framer-motion": "^11.18.2",
     "gsap": "^3.12.7",
+    "lodash.throttle": "^4.1.1",
     "meshline": "^3.3.1",
     "motion": "^12.5.0",
     "next": "14.2.24",
@@ -33,6 +34,7 @@
     "three-mesh-bvh": "^0.8.0"
   },
   "devDependencies": {
+    "@types/lodash.throttle": "^4.1.9",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

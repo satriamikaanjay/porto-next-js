@@ -1,15 +1,11 @@
-import Image from "next/image";
 'use client'
-import { useState, useEffect, useRef   } from "react";
-import RotatingText from "./components/RotatingText/RotatingText";
-import SplitText from "./components/SplitText/SplitText";
-import BlurText from "./components/BlurText/BlurText";
+import Image from 'next/image'; 
+import { useState, useEffect, useRef, useCallback, useReducer  } from "react";
+import dynamic from 'next/dynamic';
 import AnimatedContent from "./components/AnimatedContent/AnimatedContent";
 import GradientText from "./components/GradientText/GradientText";
 import TiltedCard from "./components/TiltedCard/TiltedCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import {  useScroll, useSpring } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { 
@@ -26,16 +22,48 @@ import {
   faJava
 } from '@fortawesome/free-brands-svg-icons';
 import { faDatabase } from '@fortawesome/free-solid-svg-icons';
-import { FiChevronDown } from "react-icons/fi";
-import { FaArrowUp, FaGithub, FaLinkedin, FaInstagram, FaTwitter, FaWhatsapp } from "react-icons/fa";
-import { FiMail } from "react-icons/fi";
-import { Tooltip } from "react-tooltip";
-import { ReactElement } from "react";
 import React from "react";
 import { IconType } from 'react-icons'; // Penting!
+import { FiChevronLeft, FiChevronRight, FiChevronDown, FiMail } from "react-icons/fi";
+import { FaArrowUp, FaGithub, FaLinkedin, FaInstagram, FaWhatsapp } from "react-icons/fa";
+import throttle from 'lodash.throttle';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { fab } from '@fortawesome/free-brands-svg-icons';
+library.add(fas, fab);
+type State = {
+  scrollProgress: number;
+  isMenuOpen: boolean;
+};
 
+// Deklarasikan initialState di luar komponen
+const initialState: State = {
+  scrollProgress: 0,
+  isMenuOpen: false
+};
+
+// Deklarasikan reducer di luar komponen
+const reducer = (state: State, action: { type: string; payload?: any }): State => {
+  switch (action.type) {
+    case 'SET_SCROLL':
+      return { ...state, scrollProgress: action.payload };
+    case 'TOGGLE_MENU':
+      return { ...state, isMenuOpen: !state.isMenuOpen };
+    default:
+      return state;
+  }
+};
 
 export default function Home() {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+
+  const RotatingText = dynamic(() => import("./components/RotatingText/RotatingText"), {
+    loading: () => <div className="h-8 bg-gray-800 animate-pulse rounded w-36" />,
+    ssr: false
+  });
+  const SplitText = dynamic(() => import("./components/SplitText/SplitText"));
+  const BlurText = dynamic(() => import("./components/BlurText/BlurText"));
 
   type SocialMedia = {
     icon: IconType; // Tipe untuk komponen React
@@ -109,19 +137,19 @@ const skills = [
     setActiveSlide((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
   };
   
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollY = window.scrollY;
-      
-      const progress = (scrollY / (documentHeight - windowHeight)) * 100;
-      setScrollProgress(progress);
-    };
+  const handleScroll = useCallback(() => {
+    const progress = Math.min(
+      (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100,
+      100
+    );
+    setScrollProgress(progress);
+  }, []); // Dependency array kosong karena tidak ada dependency
   
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  useEffect(() => {
+    const throttledScroll = throttle(handleScroll, 100);
+    window.addEventListener('scroll', throttledScroll);
+    return () => window.removeEventListener('scroll', throttledScroll);
+  }, [handleScroll]); 
 
   type NavigationItem = 
   | { 
@@ -135,6 +163,8 @@ const skills = [
         href: string;
       }[];
     };
+
+    
 
   const navigationItems: NavigationItem[] = [
     { name: 'Home', href: '#home' },
@@ -251,6 +281,7 @@ const skills = [
   
   
   const projects = ['Brainraid Ai', 'My First Portfolio', 'Waves Beta', 'AI Startup Beta', 'Shop Co Beta'];
+  const desk = ['Ini Brainraid', 'Ini adalah porto pertama saya', 'Ini adalah web beta', 'ini adalah web ai', 'ini adalah shop'];
 const projectImages = [
   '/assets/images/brainraid (1).png', // Project 1
   '/assets/images/porto1.png', // Project 2
@@ -263,7 +294,7 @@ const projectLinks = [
   'https://satria-mika.netlify.app/',     // Link untuk Project 2
   'https://satriamikaanjay.github.io/waves.beta.com/',     // Link untuk Project 3
   'https://satriamikaanjay.github.io/aistartup.co.id.beta/',     // Link untuk Project 4
-  'https://https://satriamikaanjay.github.io/shop.co.id.beta/'      // Link untuk Project 5
+  'https://satriamikaanjay.github.io/shop.co.id.beta/'      // Link untuk Project 5
 ];
   
   
@@ -363,6 +394,7 @@ const faqs = [
         damping: 18,
         delay: 0.2
       }}
+      viewport={{ once: true }} 
       className="fixed top-0 left-0 w-full backdrop-blur-lg border-b border-[#C6F10E]/30 bg-[#0d1218]/95 z-50 shadow-2xl hover:shadow-[0_0_40px_rgba(198,241,14,0.15)] transition-all duration-500"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -728,137 +760,122 @@ const faqs = [
       </div>
 
       {/* Second Row */}
-      <div className="flex w-full overflow-hidden group">
-        <div className="flex animate-marquee-infinite-reverse whitespace-nowrap">
-          {[...testimonials, ...testimonials, ...testimonials].map((testimonial, idx) => (
-            <TestimonialCard key={idx} testimonial={testimonial} reverse />
-          ))}
-        </div>
-      </div>
+      
     </div>
   </div>
 
   {/* Global CSS for animations */}
   <style jsx global>{`
-   @keyframes marquee-infinite {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-70%); }
-}
-
-@keyframes marquee-infinite-reverse {
-  0% { transform: translateX(-70%); }
-  100% { transform: translateX(0%); }
-}
-
-.animate-marquee-infinite {
-  animation: marquee-infinite 70s linear infinite alternate;
-}
-
-.animate-marquee-infinite-reverse {
-  animation: marquee-infinite-reverse 70s linear infinite alternate;
-}
-
-
-
-    @media (max-width: 768px) {
-      .animate-marquee-infinite,
-      .animate-marquee-infinite-reverse {
-        animation-duration: 40s;
-      }
+  @keyframes marquee-infinite {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  
+  .animate-marquee-infinite {
+    animation: marquee-infinite 40s linear infinite;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee-infinite {
+      animation: none;
     }
+  }
   `}</style>
       </motion.section>
       <motion.section 
-        id="projects" 
-        ref={projectsRef}
-        className="container mx-auto px-4 py-20 relative overflow-hidden"
-        initial={{ x: '-10vw', scale: 0.8, opacity: 0 }}
-        animate={isInView ? { x: 0, scale: 1, opacity: 1 } : {}}
+  id="projects" 
+  ref={projectsRef}
+  className="container mx-auto px-4 py-20 relative overflow-hidden"
+  initial={{ opacity: 0, y: 50 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  viewport={{ once: true, margin: "0px 0px -100px 0px" }}
+  transition={{ duration: 0.5 }}
+>
+  <div className="max-w-full mx-auto">
+    <h2 className="text-4xl md:text-5xl font-bold text-[#C6F10E] mb-12 text-center">
+      Recent Projects
+    </h2>
+
+    <div className="relative h-[600px] md:h-[550px]">
+      {projects.map((project, index) => (
+        activeSlide === index && (
+          <motion.div
+            key={project}
+            initial={{ opacity: 0, scale: 0.95, x: 50 }}
+            whileInView={{ opacity: 1, scale: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ 
+              duration: 0.5,
+              delay: 0.2,
+              type: "spring",
+              stiffness: 100,
+              damping: 20
+            }}
+            className="absolute inset-0 w-full md:w-2/3 lg:w-1/2 mx-auto"
+          >
+            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border-2 border-white/10 hover:border-[#C6F10E] transition-all h-100 shadow-xl hover:shadow-[0_0_30px_rgba(198,241,14,0.1)]">
+              <div className="project-image h-60 md:h-72 bg-gray-700 rounded-xl mb-6 overflow-hidden relative">
+                <Image
+                  src={projectImages[index]}
+                  alt={`Screenshot project ${project}`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover hover:scale-105 transition-transform duration-300"
+                  placeholder="blur"
+                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+P+/HgAFhAJ/wlseKgAAAABJRU5ErkJggg=="
+                />
+              </div>
+              <h3 className="text-2xl md:text-3xl font-semibold text-white mb-4">
+                {project}
+              </h3>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => window.open(projectLinks[index], '_blank')}
+                className="w-full bg-gradient-to-r from-[#C6F10E] to-[#9cbf0b] text-black px-6 py-3 rounded-lg font-bold hover:shadow-[0_0_20px_rgba(198,241,14,0.3)] transition-all"
+              >
+                Lihat Detail Project
+              </motion.button>
+            </div>
+          </motion.div>
+        )
+      ))}
+    </div>
+
+    {/* Navigation Controls */}
+    <div className="flex justify-center items-center gap-4">
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={prevSlide}
+        className="p-3   rounded-full bg-[#C6F10E]/20 hover:bg-[#C6F10E]/30 transition-colors"
       >
-        <div className={`max-w-full mx-auto transition-opacity duration-1000 ${isInView ? 'opacity-100' : 'opacity-0'}`}>
-          <h2 className="text-4xl md:text-5xl font-bold text-[#C6F10E] mb-12 text-center">
-            Recent Projects
-          </h2>
+        <FiChevronLeft className="w-8 h-8 text-[#C6F10E]" />
+      </motion.button>
+      
+      <div className="flex gap-3">
+        {projects.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setActiveSlide(index)}
+            className={`w-4 h-4 rounded-full transition-colors ${
+              index === activeSlide ? 'bg-[#C6F10E]' : 'bg-white/20'
+            }`}
+          />
+        ))}
+      </div>
 
-          <div className="relative h-[600px] md:h-[550px]">
-            <AnimatePresence initial={false}>
-              {projects.map((project, index) => (
-                activeSlide === index && (
-                  <motion.div
-                    key={project}
-                    initial={{ 
-                      opacity: isInView ? 0 : 1,
-                      x: isInView ? (index > activeSlide ? 100 : -100) : 0 
-                    }}
-                    animate={{ 
-                      opacity: 1,
-                      x: 0,
-                      transition: { 
-                        delay: isInView ? 0.2 : 0,
-                        duration: 0.5 
-                      }
-                    }}
-                    className="absolute inset-0 w-full md:w-2/3 lg:w-1/2 mx-auto"
-                  >
-                    <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border-2 border-white/10 hover:border-[#C6F10E] transition-all h-full mx-4 shadow-xl">
-  <div className="project-image h-60 md:h-72 bg-gray-700 rounded-xl mb-6 overflow-hidden">
-    <img
-      src={projectImages[index]}
-      alt={`Project ${project}`}
-      className="w-full h-full object-cover"
-    />
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={nextSlide}
+        className="p-3 rounded-full bg-[#C6F10E]/20 hover:bg-[#C6F10E]/30 transition-colors"
+      >
+        <FiChevronRight className="w-8 h-8 text-[#C6F10E]" />
+      </motion.button>
+    </div>
   </div>
-  <h3 className="text-2xl md:text-3xl font-semibold text-white mb-4">
-    {project}
-  </h3>
-  <p className="text-gray-400 text-lg md:text-xl">
-    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-  </p>
-  <button 
-    onClick={() => window.open(projectLinks[index], '_blank')}
-    className="project-button text-white px-4 py-2 rounded mt-4"
-  >
-    Lihat Detail Project
-  </button>
-</div>
-
-                  </motion.div>
-                )
-              ))}
-            </AnimatePresence>
-          </div>
-
-          {/* Navigation Controls */}
-<div className="flex justify-center items-center mt-12 gap-6">
-  <button
-    onClick={prevSlide}
-    className="p-3 rounded-full bg-[#C6F10E]/20 hover:bg-[#C6F10E]/30 transition-colors"
-  >
-    <FiChevronLeft className="w-8 h-8 text-[#C6F10E]" />
-  </button>
-  
-  <div className="flex gap-3">
-    {projects.map((_, index) => (
-      <button
-        key={index}
-        onClick={() => setActiveSlide(index)}
-        className={`w-4 h-4 rounded-full transition-colors ${
-          index === activeSlide ? 'bg-[#C6F10E]' : 'bg-white/20'
-        }`}
-      />
-    ))}
-  </div>
-
-  <button
-    onClick={nextSlide}
-    className="p-3 rounded-full bg-[#C6F10E]/20 hover:bg-[#C6F10E]/30 transition-colors"
-  >
-    <FiChevronRight className="w-8 h-8 text-[#C6F10E]" />
-  </button>
-</div>
-
-        </div>
-      </motion.section>
+</motion.section>
 
       <motion.section 
   id="skills"
